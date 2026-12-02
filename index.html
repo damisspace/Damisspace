@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dami's Space</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #100e0d;
+      color: #f5eee3;
+      font-family: Georgia, serif;
+      line-height: 1.7;
+    }
+    header {
+      text-align: center;
+      padding: 55px 20px 35px;
+      background: linear-gradient(145deg, #211914, #100e0d);
+    }
+    h1 {
+      color: #dfbd82;
+      font-size: 42px;
+      font-style: italic;
+      font-weight: normal;
+      margin: 0;
+    }
+    header p { color: #c9bca9; }
+    nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding: 15px;
+      border-top: 1px solid #493a2b;
+      border-bottom: 1px solid #493a2b;
+    }
+    nav a {
+      color: #dfbd82;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    main {
+      width: min(850px, 90%);
+      margin: 35px auto;
+    }
+    section {
+      padding: 28px;
+      margin-bottom: 25px;
+      background: #1b1714;
+      border: 1px solid #493a2b;
+      border-radius: 12px;
+    }
+    h2 {
+      color: #dfbd82;
+      font-weight: normal;
+      font-style: italic;
+      font-size: 27px;
+      margin-top: 0;
+    }
+    .message {
+      color: #e9d8bd;
+      font-size: 19px;
+      text-align: center;
+    }
+    .placeholder { color: #b9aa98; }
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: #b9aa98;
+      font-size: 13px;
+    }
+    @media (max-width: 500px) {
+      h1 { font-size: 34px; }
+      section { padding: 21px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Dami's Space</h1>
+    <p>A little space made with love, just for you.</p>
+  </header>
+
+  <nav>
+    <a href="#today">Today</a>
+    <a href="#memories">Memories</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#about">About Us</a>
+  </nav>
+
+  <main>
+    <section id="today">
+      <h2>For You, Dami</h2>
+      <p class="message">
+        Welcome to your little corner of the world, Ife Mi.
+        I hope this space reminds you how special you are.
+      </p>
+    </section>
+
+    <section>
+      <h2>Today's Affirmation</h2>
+      <p class="placeholder">
+        Your daily affirmation will appear here.
+      </p>
+    </section>
+
+    <section>
+      <h2>Memory of the Day</h2>
+      <p class="placeholder">
+        A special memory will be added here.
+      </p>
+    </section>
+
+    <section>
+      <h2>3 Things I Love About Ife Mi</h2>
+      <ol class="placeholder">
+        <li>Something special about you.</li>
+        <li>Another reason you are appreciated.</li>
+        <li>One more thing that makes you wonderful.</li>
+      </ol>
+    </section>
+
+    <section id="memories">
+      <h2>Our Memories</h2>
+      <p class="placeholder">
+        A calendar of your shared memories will live here.
+      </p>
+    </section>
+
+    <section id="gallery">
+      <h2>Our Gallery</h2>
+      <p class="placeholder">
+        Your favourite pictures and moments will live here.
+      </p>
+    </section>
+
+    <section id="about">
+      <h2>Our Story</h2>
+      <p class="placeholder">
+        A place for your story, special milestones and a personal letter.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    Made with love · Dami's Space
+  </footer>
+
+</body>
+</html>
