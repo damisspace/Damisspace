@@ -299,11 +299,145 @@ footer {
     padding: 55px 6%;
   }
 }
+  
+/* ROMANTIC BACKGROUND EFFECTS */
+
+body {
+  position: relative;
+  isolation: isolate;
+}
+
+.ambient-effects {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+body > header,
+body > main,
+body > footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Golden glitter */
+.ambient-effects::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 10% 20%, #f5dda0 50%, transparent),
+    radial-gradient(2px 2px at 30% 70%, #d9b66f 50%, transparent),
+    radial-gradient(2px 2px at 60% 30%, #f5dda0 50%, transparent),
+    radial-gradient(2px 2px at 80% 80%, #d9b66f 50%, transparent),
+    radial-gradient(2px 2px at 90% 15%, #f5dda0 50%, transparent);
+  background-size: 180px 180px;
+  animation: glitter 5s ease-in-out infinite alternate;
+}
+
+@keyframes glitter {
+  from { opacity: 0.2; }
+  to { opacity: 0.85; }
+}
+
+/* Floating hearts */
+.heart {
+  position: absolute;
+  color: #d9b66f;
+  opacity: 0.35;
+  font-size: 25px;
+  animation: floatHeart 12s linear infinite;
+}
+
+.heart-one {
+  left: 12%;
+  bottom: -40px;
+}
+
+.heart-two {
+  left: 48%;
+  bottom: -40px;
+  animation-delay: 4s;
+  font-size: 18px;
+}
+
+.heart-three {
+  left: 82%;
+  bottom: -40px;
+  animation-delay: 7s;
+  font-size: 30px;
+}
+
+@keyframes floatHeart {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  20% { opacity: 0.4; }
+  80% { opacity: 0.4; }
+  100% {
+    transform: translateY(-110vh) rotate(35deg);
+    opacity: 0;
+  }
+}
+
+/* Floating golden rings */
+.ring {
+  position: absolute;
+  width: 65px;
+  height: 65px;
+  border: 1px solid #d9b66f55;
+  border-radius: 50%;
+  box-shadow: 0 0 15px #d9b66f22;
+  animation: ringGlow 7s ease-in-out infinite alternate;
+}
+
+.ring-one {
+  top: 18%;
+  left: 5%;
+}
+
+.ring-two {
+  top: 55%;
+  right: 7%;
+  width: 90px;
+  height: 90px;
+  animation-delay: 2s;
+}
+
+.ring-three {
+  bottom: 8%;
+  left: 42%;
+  width: 45px;
+  height: 45px;
+  animation-delay: 4s;
+}
+
+@keyframes ringGlow {
+  from {
+    opacity: 0.15;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 0.65;
+    transform: scale(1.1);
+  }
+}
+
 </style>
 </head>
 
 <body>
-
+<div class="ambient-effects">
+  <span class="heart heart-one">♡</span>
+  <span class="heart heart-two">♥</span>
+  <span class="heart heart-three">♡</span>
+  <span class="ring ring-one"></span>
+  <span class="ring ring-two"></span>
+  <span class="ring ring-three"></span>
+</div>
 <header>
   <div>
     <div class="logo">Dami's Space ♡</div>
