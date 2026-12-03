@@ -426,6 +426,87 @@ body > footer {
   }
 }
 
+/* ENHANCED ROMANTIC EFFECTS */
+
+.ambient-effects {
+  z-index: 0;
+}
+
+/* BRIGHT GOLDEN GLITTER */
+.ambient-effects::before {
+  opacity: 1;
+  background-image:
+    radial-gradient(3px 3px at 10% 15%, #fff4c2 70%, transparent),
+    radial-gradient(4px 4px at 25% 65%, #f5dda0 70%, transparent),
+    radial-gradient(3px 3px at 45% 35%, #fff 70%, transparent),
+    radial-gradient(4px 4px at 65% 80%, #e9bd60 70%, transparent),
+    radial-gradient(3px 3px at 85% 20%, #fff4c2 70%, transparent),
+    radial-gradient(3px 3px at 95% 55%, #fff 70%, transparent);
+  background-size: 180px 180px;
+  animation: glitter 2s ease-in-out infinite alternate;
+}
+
+/* BIG FLOATING HEARTS */
+.heart {
+  font-size: clamp(45px, 9vw, 85px);
+  color: #ffccda;
+  opacity: 0.9;
+  text-shadow:
+    0 0 10px #ff7fa5,
+    0 0 25px #ff4f85,
+    0 0 45px #ff174f;
+  animation: heartPopFloat 8s ease-in-out infinite;
+}
+
+.heart-one {
+  left: 10%;
+  bottom: -100px;
+}
+
+.heart-two {
+  left: 45%;
+  bottom: -100px;
+  animation-delay: 2.5s;
+}
+
+.heart-three {
+  left: 80%;
+  bottom: -100px;
+  animation-delay: 5s;
+}
+
+@keyframes heartPopFloat {
+  0% {
+    transform: translateY(0) scale(0.2);
+    opacity: 0;
+  }
+  12% {
+    transform: translateY(-10vh) scale(1.2);
+    opacity: 1;
+  }
+  22% {
+    transform: translateY(-18vh) scale(1);
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-115vh) scale(0.8);
+    opacity: 0;
+  }
+}
+
+/* MORE VISIBLE GOLDEN RINGS */
+.ring {
+  border: 2px solid #f5dda0;
+  box-shadow:
+    0 0 12px #f5dda0,
+    0 0 28px #d9b66f,
+    inset 0 0 15px #d9b66f55;
+  animation: ringGlow 3s ease-in-out infinite alternate;
+}
+
 </style>
 </head>
 
