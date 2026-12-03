@@ -507,6 +507,113 @@ body > footer {
   animation: ringGlow 3s ease-in-out infinite alternate;
 }
 
+/* SOFT ROMANTIC HERO DECORATIONS */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero > *:not(.hero-decorations) {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-decorations {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* FLOATING HEARTS */
+
+.hero-heart {
+  position: absolute;
+  font-size: 43px;
+  color: #ff8eb5;
+  text-shadow: 0 0 12px #ff4f85;
+  animation: heroHeartFloat 7s ease-in-out infinite;
+}
+
+.heart-a {
+  top: 22%;
+  left: 7%;
+}
+
+.heart-b {
+  top: 48%;
+  right: 8%;
+  font-size: 34px;
+  animation-delay: 2s;
+}
+
+.heart-c {
+  bottom: 12%;
+  left: 75%;
+  font-size: 38px;
+  animation-delay: 4s;
+}
+
+@keyframes heroHeartFloat {
+  0%, 100% {
+    transform: translateY(0) scale(0.9);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(-22px) scale(1.12);
+    opacity: 1;
+  }
+}
+
+/* DECORATIVE ROSES */
+
+.hero-rose {
+  position: absolute;
+  font-size: 43px;
+  filter: drop-shadow(0 0 9px #e52b45);
+  opacity: 0.85;
+  animation: roseGlow 4s ease-in-out infinite alternate;
+}
+
+.rose-a {
+  top: 8%;
+  right: 3%;
+}
+
+.rose-b {
+  bottom: 7%;
+  left: 3%;
+  animation-delay: 2s;
+}
+
+@keyframes roseGlow {
+  from {
+    transform: scale(0.92);
+    opacity: 0.65;
+  }
+  to {
+    transform: scale(1.05);
+    opacity: 0.95;
+  }
+}
+
+/* SOFTER WEBSITE-WIDE GLITTER */
+
+.ambient-effects::before {
+  opacity: 0.65;
+  animation-duration: 4s;
+}
+
+/* SMALLER BACKGROUND HEARTS */
+
+.ambient-effects .heart {
+  font-size: 35px;
+  opacity: 0.65;
+  text-shadow: 0 0 12px #ff7fa5;
+}
+
 </style>
 </head>
 
@@ -535,6 +642,15 @@ body > footer {
 
 <main>
   <section class="hero" id="home">
+    
+<div class="hero-decorations">
+  <span class="hero-heart heart-a">♡</span>
+  <span class="hero-heart heart-b">♥</span>
+  <span class="hero-heart heart-c">♡</span>
+  <span class="hero-rose rose-a">🌹</span>
+  <span class="hero-rose rose-b">🌹</span>
+</div>
+
     <div>
       <div class="eyebrow">A SPACE MADE WITH LOVE ♡</div>
       <h1>Good Evening,<br>My Love ♡</h1>
