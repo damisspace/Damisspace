@@ -724,9 +724,9 @@ body > footer {
 
 <body>
 <div class="ambient-effects">
-  <span class="heart">♡</span>
-<span class="heart">♥</span>
-<span class="heart">♡</span>
+  <span class="heart heart-one">♡</span>
+<span class="heart heart-two">♥</span>
+<span class="heart heart-three">♡</span>
 
   <span class="ring ring-one"></span>
   <span class="ring ring-two"></span>
@@ -763,7 +763,7 @@ body > footer {
 
     <div>
       <div class="eyebrow">A SPACE MADE WITH LOVE ♡</div>
-      <h1>Good Evening,<br>My Love ♡</h1>
+      <h1 id="welcomeGreeting">Good Evening,<br>My Love ♡</h1>
       <p>
         Welcome to your little corner of happiness.
         A place for beautiful memories, little reminders,
@@ -864,6 +864,27 @@ body > footer {
   <br><br>
   Dami's Space
 </footer>
+<script>
+  function updateWelcomeGreeting() {
+    const greeting = document.getElementById("welcomeGreeting");
+    const hour = new Date().getHours();
 
+    let message;
+
+    if (hour >= 5 && hour < 12) {
+      message = "Good Morning,";
+    } else if (hour >= 12 && hour < 17) {
+      message = "Good Afternoon,";
+    } else if (hour >= 17 && hour < 21) {
+      message = "Good Evening,";
+    } else {
+      message = "Sweet Dreams,";
+    }
+
+    greeting.innerHTML = message + "<br>My Love ♡";
+  }
+
+  updateWelcomeGreeting();
+</script>
 </body>
 </html>
