@@ -567,37 +567,8 @@ body > footer {
   }
 }
 
-/* DECORATIVE ROSES */
 
-.hero-rose {
-  position: absolute;
-  font-size: 43px;
-  filter: drop-shadow(0 0 9px #e52b45);
-  opacity: 0.85;
-  animation: roseGlow 4s ease-in-out infinite alternate;
-}
 
-.rose-a {
-  top: 8%;
-  right: 3%;
-}
-
-.rose-b {
-  bottom: 7%;
-  left: 3%;
-  animation-delay: 2s;
-}
-
-@keyframes roseGlow {
-  from {
-    transform: scale(0.92);
-    opacity: 0.65;
-  }
-  to {
-    transform: scale(1.05);
-    opacity: 0.95;
-  }
-}
 
 /* SOFTER WEBSITE-WIDE GLITTER */
 
@@ -661,14 +632,102 @@ body > footer {
     filter: brightness(1);
   }
   }
+
+/* ===== EIGHT ROMANTIC HEARTS ===== */
+
+.hero-decorations {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero-heart {
+  position: absolute;
+  display: block;
+  font-size: 38px;
+  color: #ff80b5;
+  text-shadow:
+    0 0 8px #ff4f91,
+    0 0 18px #ff174f;
+  animation: heartFloatBeat 5s ease-in-out infinite;
+  z-index: 1;
+}
+
+.heart-a { top: 12%; left: 7%; --tilt: -18deg; }
+.heart-b { top: 35%; right: 7%; --tilt: 15deg; animation-delay: 1s; }
+.heart-c { top: 65%; left: 12%; --tilt: 22deg; animation-delay: 2s; }
+.heart-d { top: 15%; right: 28%; --tilt: -12deg; animation-delay: 1.5s; }
+.heart-e { bottom: 12%; right: 12%; --tilt: 20deg; animation-delay: 2.5s; }
+.heart-f { top: 48%; left: 5%; --tilt: -20deg; animation-delay: 3s; }
+.heart-g { bottom: 22%; right: 6%; --tilt: 14deg; animation-delay: 3.5s; }
+.heart-h { top: 75%; right: 5%; --tilt: -15deg; animation-delay: 4s; }
+
+@keyframes heartFloatBeat {
+  0%, 100% {
+    transform: translateY(0) rotate(var(--tilt)) scale(1);
+    opacity: .7;
+  }
+  25% {
+    transform: translateY(-10px) rotate(var(--tilt)) scale(1.15);
+    opacity: 1;
+  }
+  35% {
+    transform: translateY(-10px) rotate(var(--tilt)) scale(1);
+  }
+  45% {
+    transform: translateY(-12px) rotate(var(--tilt)) scale(1.18);
+  }
+  70% {
+    transform: translateY(-18px) rotate(var(--tilt)) scale(1.05);
+    opacity: .95;
+  }
+}
+
+/* ===== NOTICEABLE GOLDEN GLITTER ===== */
+
+.hero-decorations::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(3px 3px at 8% 15%, #fff3b0 70%, transparent),
+    radial-gradient(4px 4px at 22% 35%, #f9d36b 70%, transparent),
+    radial-gradient(3px 3px at 42% 12%, #fff7d6 70%, transparent),
+    radial-gradient(4px 4px at 65% 28%, #ffdf82 70%, transparent),
+    radial-gradient(3px 3px at 85% 15%, #fff3b0 70%, transparent),
+    radial-gradient(4px 4px at 15% 75%, #f9d36b 70%, transparent),
+    radial-gradient(3px 3px at 55% 85%, #fff7d6 70%, transparent),
+    radial-gradient(4px 4px at 90% 75%, #ffdf82 70%, transparent);
+  background-size: 180px 180px;
+  animation: goldenShimmer 3s ease-in-out infinite alternate;
+}
+
+@keyframes goldenShimmer {
+  0% {
+    opacity: .45;
+    filter: brightness(.9);
+    background-position: 0 0;
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1.8);
+    background-position: 40px 35px;
+  }
+}
+
+
 </style>
 </head>
 
 <body>
 <div class="ambient-effects">
-  <span class="heart heart-one">♡</span>
-  <span class="heart heart-two">♥</span>
-  <span class="heart heart-three">♡</span>
+  <span class="heart">♡</span>
+<span class="heart">♥</span>
+<span class="heart">♡</span>
+
   <span class="ring ring-one"></span>
   <span class="ring ring-two"></span>
   <span class="ring ring-three"></span>
@@ -691,15 +750,15 @@ body > footer {
   <section class="hero" id="home">
     <div class="hero-decorations">
   <span class="hero-heart heart-a">♡</span>
-  <span class="hero-heart heart-b">♥</span>
-  <span class="hero-heart heart-c">♡</span>
-  <span class="hero-heart heart-d">♥</span>
-  <span class="hero-heart heart-e">♡</span>
+<span class="hero-heart heart-b">♥</span>
+<span class="hero-heart heart-c">♡</span>
+<span class="hero-heart heart-d">♥</span>
+<span class="hero-heart heart-e">♡</span>
+<span class="hero-heart heart-f">♥</span>
+<span class="hero-heart heart-g">♡</span>
+<span class="hero-heart heart-h">♥</span>
 
-  <span class="hero-rose rose-a">🌹</span>
-  <span class="hero-rose rose-b">🌹</span>
-  <span class="hero-rose rose-c">🌹</span>
-  <span class="hero-rose rose-d">🌹</span>
+
     </div>
 
     <div>
