@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dami's Space | Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080706;color:#f5dda0;font-family:Arial,sans-serif;padding:24px}
+main{max-width:650px;margin:30px auto}
+h1,h2{color:#d9b66f}
+h1{text-align:center}
+.card{background:#15120d;border:1px solid #80652e;border-radius:14px;padding:20px;margin:18px 0}
+input,textarea,button{width:100%;padding:13px;margin:8px 0;border-radius:7px;font-size:15px}
+input,textarea{background:#090806;color:white;border:1px solid #80652e}
+textarea{min-height:90px;resize:vertical}
+button{background:#d9b66f;color:#080706;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#292116;color:#f5dda0;border:1px solid #80652e}
+small{color:#c7b98f}
+.hidden{display:none}
+.item{border-top:1px solid #514126;padding:12px 0;overflow-wrap:anywhere}
+#status{white-space:pre-wrap;color:#f5dda0}
+</style>
+</head>
+<body>
+<main>
+<h1>Dami's Space ♡</h1>
+<p style="text-align:center">Private Admin Dashboard</p>
+
+<div id="loginBox" class="card">
+<h2>Admin Login</h2>
+<input id="email" type="email" placeholder="Your admin email">
+<input id="password" type="password" placeholder="Your password">
+<button onclick="login()">Log In</button>
+</div>
+
+<div id="dashboard" class="hidden">
+<div class="card">
+<h2>Welcome</h2>
+<p>You are logged in to your private editor.</p>
+<button class="secondary" onclick="logout()">Log Out</button>
+</div>
+
+<div class="card">
+<h2>Update Site Content</h2>
+<small>Leave a field unchanged if you don't want to update it.</small>
+<textarea id="affirmation" placeholder="Daily affirmation"></textarea>
+<textarea id="memoryOfDay" placeholder="Memory of the day"></textarea>
+<input id="love1" placeholder="First thing you love about Ife Mi">
+<input id="love2" placeholder="Second thing you love about Ife Mi">
+<input id="love3" placeholder="Third thing you love about Ife Mi">
+<button onclick="saveContent()">Save Site Content</button>
+</div>
+
+<div class="card">
+<h2>Add a Memory</h2>
+<input id="memoryTitle" placeholder="Memory title">
+<input id="memoryDate" type="date">
+<textarea id="memoryMessage" placeholder="Write about the memory"></textarea>
+<input id="memoryImage" placeholder="Optional image URL">
+<button onclick="addMemory()">Add Memory</button>
+</div>
+
+<div class="card">
+<h2>Add a Gallery Photo</h2>
+<small>Choose an image up to 5 MB (JPG, PNG or WEBP).</small>
+<input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+<input id="photoCaption" placeholder="Photo caption">
+<button onclick="uploadPhoto()">Upload Photo</button>
+</div>
+
+<div class="card">
+<h2>Saved Memories</h2>
+<div id="memoryList"></div>
+</div>
+
+<div class="card">
+<h2>Gallery Photos</h2>
+<div id="galleryList"></div>
+</div>
+</div>
+
+<p id="status"></p>
+</main>
+
+<script>
+const SUPABASE_URL = "https://udjadncbpzkogfgzxvgd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_S6tQtphQmVQt0dKPHFhcQQ_40ZLTGiH";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const statusBox = document.getElementById("status");
+
+function status(message){
+  statusBox.textContent = message;
+}
+
+async function login(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  status("Signing in...");
+  const {error} = await db.auth.signInWithPassword({email,password});
+
+  if(error){status("Login failed: " + error.message);return;}
+  showDashboard();
+}
+
+async function logout(){
+  await db.auth.signOut();
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("loginBox").classList.remove("hidden");
+  status("You have logged out.");
+}
+
+async function showDashboard(){
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  await loadContent();
+  await loadMemories();
+  await loadGallery();
+  status("Your editor is ready.");
+}
+
+async function loadContent(){
+  const {data,error} = await db.from("site_content").select("*");
+  if(error){status(error.message);return;}
+
+  const fields = {
+    daily_affirmation:"affirmation",
+    memory_of_day:"memoryOfDay",
+    love_1:"love1",
+    love_2:"love2",
+    love_3:"love3"
+  };
+
+  data.forEach(item=>{
+    if(fields[item.content_key]){
+      document.getElementById(fields[item.content_key]).value = item.content_value || "";
+    }
+  });
+}
+
+async function saveContent(){
+  const fields = {
+    daily_affirmation:"affirmation",
+    memory_of_day:"memoryOfDay",
+    love_1:"love1",
+    love_2:"love2",
+    love_3:"love3"
+  };
+
+  for(const key in fields){
+    const value = document.getElementById(fields[key]).value.trim();
+    if(!value) continue;
+
+    const {data,error} = await db.from("site_content")
+      .select("id").eq("content_key",key).maybeSingle();
+
+    if(error){status(error.message);return;}
+
+    let result;
+    if(data){
+      result = await db.from("site_content")
+        .update({content_value:value,updated_at:new Date().toISOString()})
+        .eq("id",data.id);
+    }else{
+      result = await db.from("site_content")
+        .insert({content_key:key,content_value:value});
+    }
+
+    if(result.error){status(result.error.message);return;}
+  }
+
+  status("Site content saved.");
+}
+
+async function addMemory(){
+  const title = document.getElementById("memoryTitle").value.trim();
+  const date = document.getElementById("memoryDate").value;
+  const message = document.getElementById("memoryMessage").value.trim();
+  const image = document.getElementById("memoryImage").value.trim();
+
+  if(!title || !date || !message){
+    status("Please enter the memory title, date and message.");
+    return;
+  }
+
+  const {error} = await db.from("memories").insert({
+    title,
+    memory_date:date,
+    message,
+    image_url:image || null
+  });
+
+  if(error){status(error.message);return;}
+
+  document.getElementById("memoryTitle").value="";
+  document.getElementById("memoryDate").value="";
+  document.getElementById("memoryMessage").value="";
+  document.getElementById("memoryImage").value="";
+  status("Memory added.");
+  await loadMemories();
+}
+
+async function loadMemories(){
+  const {data,error} = await db.from("memories")
+    .select("*").order("display_order").order("memory_date",{ascending:false});
+
+  if(error){status(error.message);return;}
+
+  const list = document.getElementById("memoryList");
+  list.innerHTML="";
+
+  data.forEach(item=>{
+    const div=document.createElement("div");
+    div.className="item";
+    const heading=document.createElement("strong");
+    heading.textContent=item.title;
+    const paragraph=document.createElement("p");
+    paragraph.textContent=item.message;
+    const button=document.createElement("button");
+    button.className="secondary";
+    button.textContent="Delete memory";
+    button.onclick=()=>deleteMemory(item.id);
+
+    div.append(heading,paragraph,button);
+    list.appendChild(div);
+  });
+
+  if(!data.length) list.textContent="No memories added yet.";
+}
+
+async function deleteMemory(id){
+  if(!confirm("Delete this memory?")) return;
+  const {error}=await db.from("memories").delete().eq("id",id);
+  if(error){status(error.message);return;}
+  status("Memory deleted.");
+  await loadMemories();
+}
+
+async function uploadPhoto(){
+  const file=document.getElementById("photo").files[0];
+  const caption=document.getElementById("photoCaption").value.trim();
+
+  if(!file){status("Choose a photo first.");return;}
+  if(file.size>5*1024*1024){status("That photo is larger than 5 MB.");return;}
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+    status("Please choose a JPG, PNG or WEBP image.");
+    return;
+  }
+
+  status("Uploading photo...");
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path=Date.now()+"-"+safeName;
+
+  const {error:uploadError}=await db.storage.from("dami-gallery")
+    .upload(path,file);
+
+  if(uploadError){status(uploadError.message);return;}
+
+  const {data:urlData}=db.storage.from("dami-gallery").getPublicUrl(path);
+
+  const {error}=await db.from("gallery").insert({
+    image_url:urlData.publicUrl,
+    caption:caption,
+    alt_text:caption || "Gallery photo"
+  });
+
+  if(error){status(error.message);return;}
+
+  document.getElementById("photo").value="";
+  document.getElementById("photoCaption").value="";
+  status("Photo uploaded and added to the gallery.");
+  await loadGallery();
+}
+
+async function loadGallery(){
+  const {data,error}=await db.from("gallery")
+    .select("*").order("display_order");
+
+  if(error){status(error.message);return;}
+
+  const list=document.getElementById("galleryList");
+  list.innerHTML="";
+
+  data.forEach(item=>{
+    const div=document.createElement("div");
+    div.className="item";
+    const img=document.createElement("img");
+    img.src=item.image_url;
+    img.alt=item.alt_text || "Gallery photo";
+    img.style.width="100%";
+    img.style.borderRadius="8px";
+    const caption=document.createElement("p");
+    caption.textContent=item.caption || "";
+    div.append(img,caption);
+    list.appendChild(div);
+  });
+
+  if(!data.length) list.textContent="No photos uploaded yet.";
+}
+
+db.auth.getSession().then(({data})=>{
+  if(data.session) showDashboard();
+});
+</script>
+</body>
+</html>
