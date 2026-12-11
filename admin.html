@@ -33,6 +33,9 @@ small{color:#c7b98f}
 <input id="email" type="email" placeholder="Your admin email">
 <input id="password" type="password" placeholder="Your password">
 <button onclick="login()">Log In</button>
+  <button onclick="login()">Log In</button>
+<button class="secondary" onclick="resetPassword()">Forgot Password?</button>
+</div>
 </div>
 
 <div id="dashboard" class="hidden">
@@ -94,7 +97,20 @@ const statusBox = document.getElementById("status");
 function status(message){
   statusBox.textContent = message;
 }
+async function resetPassword(){
+  const {error} = await db.auth.resetPasswordForEmail(
+    document.getElementById("email").value.trim(),
+    {
+      redirectTo: "https://damisspace.github.io/Damisspace/reset-password.html"
+    }
+  );
 
+  if(error){
+    status("Recovery error: " + error.message);
+  }else{
+    status("Password recovery email sent. Check your inbox.");
+  }
+}
 async function login(){
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
