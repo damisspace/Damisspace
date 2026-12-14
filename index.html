@@ -155,6 +155,7 @@ section {
   color: var(--gold-light);
   font-size: clamp(32px, 5vw, 48px);
   line-height: 1.4;
+  white-space: pre-line;
 }
 
 .small-note {
@@ -803,14 +804,15 @@ body > footer {
         <h2>Memory of the Day ♡</h2>
         <img
           class="memory-photo"
+id="memoryPhoto"
           src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=900"
           alt="A sample photograph for the memory section"
         >
-        <div class="memory-date">A SPECIAL LITTLE MOMENT</div>
-        <p class="script" style="font-size:32px">
+        <div class="memory-date" id="memoryDate">A SPECIAL LITTLE MOMENT</div>
+        <p class="script" id="memoryTitle" style="font-size:32px">
           A moment worth keeping...
         </p>
-        <p class="memory-message">
+        <p class="memory-message" id="memoryMessage">
           Some moments become special simply because
           they are shared with someone who matters.
         </p>
@@ -818,18 +820,18 @@ body > footer {
 
       <div class="panel">
         <h2>3 Things I Love About Ife Mi ♡</h2>
-        <ul class="love-list">
+        <ul class="love-list" id="loveList">
           <li>
             <span class="number">♡ 1</span>
-            <span>Your beautiful heart and the kindness you show.</span>
+            <span id="love1">Your beautiful heart and the kindness you show.</span>
           </li>
           <li>
             <span class="number">♡ 2</span>
-            <span>The happiness and warmth you bring into my days.</span>
+            <span id="love2">The happiness and warmth you bring into my days.</span>
           </li>
           <li>
             <span class="number">♡ 3</span>
-            <span>The little things that make you uniquely you.</span>
+            <span id="love3">The little things that make you uniquely you.</span>
           </li>
         </ul>
         <p class="small-note">
@@ -838,7 +840,12 @@ body > footer {
       </div>
     </div>
   </section>
-
+<section id="savedMemories">
+  <div class="affirmation">
+    <div class="section-label">OUR SAVED MEMORIES ♡</div>
+    <div id="savedMemoriesList"></div>
+  </div>
+</section>
   <section id="gallery">
     <div class="affirmation">
       <div class="section-label">OUR LITTLE COLLECTION ♡</div>
@@ -846,9 +853,7 @@ body > footer {
       <p class="small-note">
         Our Beginning · My Favourite Moments · Special Days · Just You and Me
       </p>
-      <p class="small-note">
-        Our photo gallery will live here.
-      </p>
+      <div id="galleryPhotos"></div>
     </div>
   </section>
 
@@ -896,5 +901,116 @@ body > footer {
 
   updateWelcomeGreeting();
 </script>
+  <script>
+async function loadHomepageContent() {
+  // Load affirmation and love notes
+  const { data: content, error: contentError } = await db
+    .from("site_content")
+    .select("content_key, content_value");
+
+  if (contentError) {
+    console.error("Content loading error:", contentError);
+  } else if (content) {
+    const elements = {
+      daily_affirmation: "dailyAffirmation",
+      memory_of_day: "memoryMessage",
+      love_1: "love1",
+      love_2: "love2",
+      love_3: "love3"
+    };
+
+    content.forEach(item => {
+      const element = document.getElementById(elements[item.content_key]);
+      if (element) {
+        element.textContent = item.content_value;
+      }
+    });
+  }
+
+  // Load saved memories
+  const { data: memories, error: memoriesError } = await db
+    .from("memories")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (memoriesError) {
+    console.error("Memories loading error:", memoriesError);
+  } else if (memories && memories.length > 0) {
+    const latest = memories[0];
+
+    document.getElementById("memoryTitle").textContent = latest.title || "";
+    document.getElementById("memoryMessage").textContent = latest.message || "";
+
+    if (latest.memory_date) {
+      document.getElementById("memoryDate").textContent =
+        new Date(latest.memory_date + "T00:00:00").toLocaleDateString();
+    }
+
+    if (latest.image_url) {
+      document.getElementById("memoryPhoto").src = latest.image_url;
+    }
+
+    const list = document.getElementById("savedMemoriesList");
+    list.replaceChildren();
+
+    memories.forEach(memory => {
+      const item = document.createElement("div");
+      item.className = "memory-item";
+
+      const heading = document.createElement("h3");
+      heading.textContent = memory.title || "";
+
+      const message = document.createElement("p");
+      message.textContent = memory.message || "";
+
+      item.append(heading, message);
+
+      if (memory.image_url) {
+        const image = document.createElement("img");
+        image.src = memory.image_url;
+        image.alt = memory.title || "Saved memory";
+        image.style.maxWidth = "100%";
+        image.style.borderRadius = "12px";
+        item.appendChild(image);
+      }
+
+      list.appendChild(item);
+    });
+  }
+
+  // Load gallery photos
+  const { data: photos, error: photosError } = await db
+    .from("gallery")
+    .select("*")
+    .order("display_order", { ascending: true });
+
+  if (photosError) {
+    console.error("Gallery loading error:", photosError);
+  } else if (photos) {
+    const gallery = document.getElementById("galleryPhotos");
+    gallery.replaceChildren();
+
+    photos.forEach(photo => {
+      const image = document.createElement("img");
+      image.src = photo.image_url;
+      image.alt = photo.alt_text || photo.caption || "Gallery photo";
+      image.style.width = "100%";
+      image.style.maxWidth = "280px";
+      image.style.borderRadius = "12px";
+      image.style.margin = "8px";
+
+      gallery.appendChild(image);
+
+      if (photo.caption) {
+        const caption = document.createElement("p");
+        caption.textContent = photo.caption;
+        gallery.appendChild(caption);
+      }
+    });
+  }
+}
+
+loadHomepageContent();
+  </script>
 </body>
 </html>
