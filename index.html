@@ -959,6 +959,7 @@ async function loadHomepageContent() {
     });
   }
 
+
   // Load saved memories
   const { data: memories, error: memoriesError } = await db
     .from("memories")
@@ -967,48 +968,68 @@ async function loadHomepageContent() {
 
   if (memoriesError) {
     console.error("Memories loading error:", memoriesError);
-  } else if (memories && memories.length > 0) {
-    const latest = memories[0];
-
-    document.getElementById("memoryTitle").textContent = latest.title || "";
-    document.getElementById("memoryMessage").textContent = latest.message || "";
-
-    if (latest.memory_date) {
-      document.getElementById("memoryDate").textContent =
-        new Date(latest.memory_date + "T00:00:00").toLocaleDateString();
-    }
-
-    if (latest.image_url) {
-      document.getElementById("memoryPhoto").src = latest.image_url;
-    }
-
+  } else if (memories) {
     const list = document.getElementById("savedMemoriesList");
     list.replaceChildren();
 
-    memories.forEach(memory => {
-      const item = document.createElement("div");
-      item.className = "memory-item";
+    if (memories.length > 0) {
+      const latest = memories[0];
 
-      const heading = document.createElement("h3");
-      heading.textContent = memory.title || "";
+      document.getElementById("memoryTitle").textContent = latest.title || "";
+      document.getElementById("memoryMessage").textContent = latest.message || "";
 
-      const message = document.createElement("p");
-      message.textContent = memory.message || "";
-
-      item.append(heading, message);
-
-      if (memory.image_url) {
-        const image = document.createElement("img");
-        image.src = memory.image_url;
-        image.alt = memory.title || "Saved memory";
-        image.style.maxWidth = "100%";
-        image.style.borderRadius = "12px";
-        item.appendChild(image);
+      if (latest.memory_date) {
+        document.getElementById("memoryDate").textContent =
+          new Date(latest.memory_date + "T00:00:00").toLocaleDateString();
       }
 
-      list.appendChild(item);
-    });
-  }
+      if (latest.image_url) {
+        document.getElementById("memoryPhoto").src = latest.image_url;
+      }
+
+      memories.forEach(memory => {
+        const item = document.createElement("div");
+        item.className = "memory-item";
+        item.style.background = "rgba(217,182,111,0.05)";
+        item.style.border = "1px solid var(--gold)";
+        item.style.borderRadius = "14px";
+        item.style.padding = "18px";
+        item.style.margin = "18px 0";
+        item.style.textAlign = "left";
+
+        const date = document.createElement("p");
+        date.textContent = memory.memory_date
+          ? new Date(memory.memory_date + "T00:00:00").toLocaleDateString()
+          : "";
+        date.style.color = "var(--gold)";
+        date.style.fontSize = "12px";
+
+        const heading = document.createElement("h3");
+        heading.textContent = memory.title || "";
+        heading.style.color = "var(--gold-light)";
+
+        const message = document.createElement("p");
+        message.textContent = memory.message || "";
+        message.style.lineHeight = "1.7";
+
+        item.append(date, heading, message);
+
+        if (memory.image_url) {
+          const image = document.createElement("img");
+          image.src = memory.image_url;
+          image.alt = memory.title || "Saved memory";
+          image.style.width = "100%";
+          image.style.maxHeight = "350px";
+          image.style.objectFit = "cover";
+          image.style.borderRadius = "10px";
+          image.style.marginTop = "12px";
+          item.appendChild(image);
+        }
+
+        list.appendChild(item);
+      });
+    }
+  
 
 
   // Load gallery photos
