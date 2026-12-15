@@ -978,6 +978,7 @@ async function loadHomepageContent() {
     });
   }
 
+
   // Load gallery photos
   const { data: photos, error: photosError } = await db
     .from("gallery")
@@ -990,22 +991,39 @@ async function loadHomepageContent() {
     const gallery = document.getElementById("galleryPhotos");
     gallery.replaceChildren();
 
+    gallery.style.display = "grid";
+    gallery.style.gridTemplateColumns = "repeat(auto-fit, minmax(140px, 1fr))";
+    gallery.style.gap = "12px";
+    gallery.style.marginTop = "20px";
+
     photos.forEach(photo => {
+      const item = document.createElement("div");
+      item.style.textAlign = "center";
+
       const image = document.createElement("img");
       image.src = photo.image_url;
       image.alt = photo.alt_text || photo.caption || "Gallery photo";
       image.style.width = "100%";
-      image.style.maxWidth = "280px";
+      image.style.aspectRatio = "1 / 1";
+      image.style.objectFit = "cover";
       image.style.borderRadius = "12px";
-      image.style.margin = "8px";
+      image.style.border = "1px solid var(--gold)";
+      image.style.cursor = "pointer";
 
-      gallery.appendChild(image);
+      image.addEventListener("click", () => {
+        window.open(photo.image_url, "_blank");
+      });
+
+      item.appendChild(image);
 
       if (photo.caption) {
         const caption = document.createElement("p");
         caption.textContent = photo.caption;
-        gallery.appendChild(caption);
+        caption.style.marginTop = "6px";
+        item.appendChild(caption);
       }
+
+      gallery.appendChild(item);
     });
   }
 }
