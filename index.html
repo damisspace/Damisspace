@@ -856,7 +856,39 @@ id="memoryPhoto"
       <div id="galleryPhotos"></div>
     </div>
   </section>
+<div id="photoViewer" onclick="if(event.target === this) this.style.display='none'" style="
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.95);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+">
+  <button onclick="document.getElementById('photoViewer').style.display='none'"
+    style="
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: transparent;
+      color: #d9b66f;
+      border: 1px solid #d9b66f;
+      border-radius: 50%;
+      font-size: 28px;
+      width: 45px;
+      height: 45px;
+      cursor: pointer;
+    ">×</button>
 
+  <img id="viewerImage" src="" alt="Enlarged gallery photo" style="
+    max-width: 95%;
+    max-height: 85vh;
+    object-fit: contain;
+    border-radius: 12px;
+    border: 1px solid #d9b66f;
+  ">
+</div>
   <section id="about">
     <div class="affirmation">
       <div class="section-label">A LITTLE ABOUT US</div>
@@ -1011,9 +1043,12 @@ async function loadHomepageContent() {
       image.style.cursor = "pointer";
 
       image.addEventListener("click", () => {
-        window.open(photo.image_url, "_blank");
-      });
+  const viewer = document.getElementById("photoViewer");
+  const viewerImage = document.getElementById("viewerImage");
 
+  viewerImage.src = photo.image_url;
+  viewer.style.display = "flex";
+});
       item.appendChild(image);
 
       if (photo.caption) {
