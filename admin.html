@@ -352,7 +352,39 @@ async function uploadPhoto(){
   status("Photo uploaded and added to the gallery.");
   await loadGallery();
 }
+async function editPhotoCaption(item){
+  const caption=prompt("Enter the new caption:",item.caption || "");
+  if(caption===null) return;
 
+  const {error}=await db.from("gallery")
+    .update({caption:caption})
+    .eq("id",item.id);
+
+  if(error){status(error.message);return;}
+
+  status("Caption updated.");
+  await loadGallery();
+}
+
+async function deletePhoto(item){
+  if(!confirm("Delete this photo permanently?")) return;
+
+  const path=item.image_url.split("/dami-gallery/")[1];
+
+  if(path){
+    const {error:storageError}=await db.storage
+      .from("dami-gallery").remove([path]);
+
+    if(storageError){status(storageError.message);return;}
+  }
+
+  const {error}=await db.from("gallery")
+    .delete().eq("id",item.id);
+
+  if(error){status(error.message);return;}
+
+  status("Photo deleted.");
+  await loadGallery();
 async function loadGallery(){
   const {data,error}=await db.from("gallery")
     .select("*").order("display_order");
@@ -365,14 +397,27 @@ async function loadGallery(){
   data.forEach(item=>{
     const div=document.createElement("div");
     div.className="item";
+
     const img=document.createElement("img");
     img.src=item.image_url;
     img.alt=item.alt_text || "Gallery photo";
     img.style.width="100%";
     img.style.borderRadius="8px";
+
     const caption=document.createElement("p");
     caption.textContent=item.caption || "";
-    div.append(img,caption);
+
+    const editButton=document.createElement("button");
+    editButton.className="secondary";
+    editButton.textContent="Edit caption";
+    editButton.onclick=()=>editPhotoCaption(item);
+
+    const deleteButton=document.createElement("button");
+    deleteButton.className="secondary";
+    deleteButton.textContent="Delete photo";
+    deleteButton.onclick=()=>deletePhoto(item);
+
+    div.append(img,caption,editButton,deleteButton);
     list.appendChild(div);
   });
 
