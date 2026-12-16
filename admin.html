@@ -73,10 +73,23 @@ small{color:#c7b98f}
 <button onclick="uploadPhoto()">Upload Photo</button>
 </div>
 
+
 <div class="card">
 <h2>Saved Memories</h2>
 <div id="memoryList"></div>
 </div>
+
+<div class="card" id="editMemoryCard" style="display:none;">
+<h2>Edit Memory</h2>
+<input id="editMemoryId" type="hidden">
+<input id="editMemoryTitle" placeholder="Memory title">
+<input id="editMemoryDate" type="date">
+<textarea id="editMemoryMessage" placeholder="Write about the memory"></textarea>
+<input id="editMemoryImage" placeholder="Optional image URL">
+<button onclick="saveMemoryEdit()">Save Changes</button>
+<button class="secondary" onclick="cancelMemoryEdit()">Cancel</button>
+</div>
+
 
 <div class="card">
 <h2>Gallery Photos</h2>
@@ -229,24 +242,73 @@ async function loadMemories(){
   list.innerHTML="";
 
   data.forEach(item=>{
-    const div=document.createElement("div");
-    div.className="item";
-    const heading=document.createElement("strong");
-    heading.textContent=item.title;
-    const paragraph=document.createElement("p");
-    paragraph.textContent=item.message;
-    const button=document.createElement("button");
-    button.className="secondary";
-    button.textContent="Delete memory";
-    button.onclick=()=>deleteMemory(item.id);
+  const div=document.createElement("div");
+  div.className="item";
 
-    div.append(heading,paragraph,button);
-    list.appendChild(div);
-  });
+  const heading=document.createElement("strong");
+  heading.textContent=item.title;
+
+  const paragraph=document.createElement("p");
+  paragraph.textContent=item.message;
+
+  const editButton=document.createElement("button");
+  editButton.className="secondary";
+  editButton.textContent="Edit memory";
+  editButton.onclick=()=>editMemory(item);
+
+  const button=document.createElement("button");
+  button.className="secondary";
+  button.textContent="Delete memory";
+  button.onclick=()=>deleteMemory(item.id);
+
+  div.append(heading,paragraph,editButton,button);
+  list.appendChild(div);
+});
 
   if(!data.length) list.textContent="No memories added yet.";
 }
+function editMemory(item){
+  document.getElementById("editMemoryId").value=item.id;
+  document.getElementById("editMemoryTitle").value=item.title;
+  document.getElementById("editMemoryDate").value=item.memory_date;
+  document.getElementById("editMemoryMessage").value=item.message;
+  document.getElementById("editMemoryImage").value=item.image_url || "";
 
+  document.getElementById("editMemoryCard").style.display="block";
+}
+
+function cancelMemoryEdit(){
+  document.getElementById("editMemoryCard").style.display="none";
+}
+
+async function saveMemoryEdit(){
+  const id=document.getElementById("editMemoryId").value;
+  const title=document.getElementById("editMemoryTitle").value.trim();
+  const date=document.getElementById("editMemoryDate").value;
+  const message=document.getElementById("editMemoryMessage").value.trim();
+  const image=document.getElementById("editMemoryImage").value.trim();
+
+  if(!title || !date || !message){
+    status("Please enter the memory title, date and message.");
+    return;
+  }
+
+  const {error}=await db.from("memories").update({
+    title:title,
+    memory_date:date,
+    message:message,
+    image_url:image || null
+  }).eq("id",id);
+
+  if(error){
+    status(error.message);
+    return;
+  }
+
+  status("Memory updated successfully.");
+  cancelMemoryEdit();
+  await loadMemories();
+}
 async function deleteMemory(id){
   if(!confirm("Delete this memory?")) return;
   const {error}=await db.from("memories").delete().eq("id",id);
