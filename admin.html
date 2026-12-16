@@ -385,6 +385,8 @@ async function deletePhoto(item){
 
   status("Photo deleted.");
   await loadGallery();
+}
+  
 async function loadGallery(){
   const {data,error}=await db.from("gallery")
     .select("*").order("display_order");
