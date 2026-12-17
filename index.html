@@ -719,7 +719,33 @@ body > footer {
   }
 }
 
+/* COMPACT GALLERY PREVIEW */
 
+#galleryPhotos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+}
+
+#galleryPhotos img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.gallery-button {
+  margin-top: 25px;
+  padding: 13px 28px;
+  background: transparent;
+  color: var(--gold-light);
+  border: 1px solid var(--gold);
+  border-radius: 30px;
+  font-family: 'Poppins', sans-serif;
+  cursor: pointer;
+  letter-spacing: 1px;
+    }
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -854,8 +880,35 @@ id="memoryPhoto"
         Our Beginning · My Favourite Moments · Special Days · Just You and Me
       </p>
       <div id="galleryPhotos"></div>
+      <button class="gallery-button" onclick="document.getElementById('allPhotosViewer').style.display='flex'">
+  ♡ View All Photos
+      </button>
     </div>
   </section>
+  <div id="allPhotosViewer" onclick="if(event.target === this) this.style.display='none'" style="
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(8,7,6,0.98);
+  overflow-y: auto;
+  padding: 75px 20px 30px;
+">
+  <button onclick="document.getElementById('allPhotosViewer').style.display='none'"
+    style="position: fixed; top: 18px; right: 20px; z-index: 10000; background: transparent; color: #d9b66f; border: 1px solid #d9b66f; border-radius: 50%; width: 45px; height: 45px; font-size: 28px;">
+    ×
+  </button>
+
+  <h2 style="text-align: center; color: #d9b66f;">Our Little Collection ♡</h2>
+
+  <div id="allPhotosGrid" style="
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    max-width: 1000px;
+    margin: 25px auto;
+  "></div>
+  </div>
 <div id="photoViewer" onclick="if(event.target === this) this.style.display='none'" style="
   display: none;
   position: fixed;
@@ -1032,6 +1085,7 @@ async function loadHomepageContent() {
   }
 
 
+  
   // Load gallery photos
   const { data: photos, error: photosError } = await db
     .from("gallery")
@@ -1042,14 +1096,18 @@ async function loadHomepageContent() {
     console.error("Gallery loading error:", photosError);
   } else if (photos) {
     const gallery = document.getElementById("galleryPhotos");
+    const allPhotosGrid = document.getElementById("allPhotosGrid");
+    const viewAllButton = document.querySelector(".gallery-button");
+
     gallery.replaceChildren();
+    allPhotosGrid.replaceChildren();
 
     gallery.style.display = "grid";
-    gallery.style.gridTemplateColumns = "repeat(auto-fit, minmax(140px, 1fr))";
+    gallery.style.gridTemplateColumns = "repeat(2, 1fr)";
     gallery.style.gap = "12px";
     gallery.style.marginTop = "20px";
 
-    photos.forEach(photo => {
+    function createPhotoItem(photo) {
       const item = document.createElement("div");
       item.style.textAlign = "center";
 
@@ -1064,24 +1122,40 @@ async function loadHomepageContent() {
       image.style.cursor = "pointer";
 
       image.addEventListener("click", () => {
-  const viewer = document.getElementById("photoViewer");
-  const viewerImage = document.getElementById("viewerImage");
+        const viewer = document.getElementById("photoViewer");
+        const viewerImage = document.getElementById("viewerImage");
 
-  viewerImage.src = photo.image_url;
-  viewer.style.display = "flex";
-});
+        viewerImage.src = photo.image_url;
+        viewer.style.display = "flex";
+      });
+
       item.appendChild(image);
 
       if (photo.caption) {
         const caption = document.createElement("p");
         caption.textContent = photo.caption;
         caption.style.marginTop = "6px";
+        caption.style.color = "var(--muted)";
+        caption.style.fontSize = "11px";
         item.appendChild(caption);
       }
 
-      gallery.appendChild(item);
+      return item;
+    }
+
+    photos.forEach((photo, index) => {
+      if (index < 4) {
+        gallery.appendChild(createPhotoItem(photo));
+      }
+
+      allPhotosGrid.appendChild(createPhotoItem(photo));
     });
+
+    viewAllButton.style.display =
+      photos.length > 4 ? "inline-block" : "none";
   }
+
+    
 }
 
 loadHomepageContent();
